@@ -20,7 +20,7 @@ set_property(CACHE NESRECOMP_BACKEND PROPERTY STRINGS cycle legacy)
 if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND
    CMAKE_SYSTEM_PROCESSOR MATCHES "^(AMD64|amd64|x86_64|X86_64)$")
     set(NESRECOMP_PPU_IMPL "FRAME" CACHE STRING "PPU implementation: LLE, HLE or FRAME")
-    option(NESRECOMP_APU_OPERATION "Use the native APU operation profile" OFF)
+    option(NESRECOMP_APU_OPERATION "Use the native APU operation profile" ON)
     option(NESRECOMP_NATIVE_WAIT_LOOPS "Use qualified native wait operations" ON)
 endif()
 if(NESRECOMP_BACKEND STREQUAL "cycle")
