@@ -7,7 +7,7 @@ APP_NAME="Metroid"
 CMAKE_TARGET="MetroidNESRecomp"
 ROM_EXTS="nes"                             # AppRun auto-finds *.nes next to the AppImage
 EXTRA_ARGS=""
-REGEN_CMD=""                               # generated C is committed; regen is the Windows recompiler
+REGEN_CMD=""                               # code generation runs at CMake configure, into the build tree
 PREBUILD_CMD=""
 POSTBUILD_CMD=""
 # prod/debug -> framework cmake flags. NESRECOMP_ENABLE_TRACE OFF strips the TCP

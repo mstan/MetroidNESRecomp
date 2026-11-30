@@ -18,9 +18,9 @@ packages remain disabled by default. The earlier diorama experiment stays
 parked. Developer flags include `--widescreen 32:9`,
 `--widescreen-pc actors,sprites,smooth` and `--voxel-first-person`.
 
-The function-level backend remains available with
-`-DNESRECOMP_BACKEND=legacy`; it uses the checked-in USA generated sources and
-the original `game.toml`. Cycle builds generate their own code during the
+The function-level (legacy) backend is no longer built: it compiled checked-in
+generated sources, and generated code is never committed. Cycle builds
+generate their own code during the
 build and use `game-cycle-usa.toml` or `game-cycle-europe.toml`. Coverage seeds
 improve native coverage; undiscovered instructions run on the cycle
 interpreter, including later areas absent from the profiling route.

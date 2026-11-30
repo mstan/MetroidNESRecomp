@@ -31,8 +31,8 @@ The default cycle backend has separate **USA/NTSC** and **Europe/PAL** builds:
 
 Choose the variant at build time. Each executable accepts only its matching
 ROM. The builds use separate generated cycle sources and content keys;
-European packages are staged with the European CRC. The legacy backend
-retains its USA-only generated sources and hints.
+European packages are staged with the European CRC. Generated code is never
+committed; it lives in the build directory.
 
 ## Status
 
@@ -60,8 +60,7 @@ and the cycle interpreter in both regions. See [CYCLE-MIGRATION.md](CYCLE-MIGRAT
 for build commands, validation and progress migration.
 
 These are still development previews. The short regression route does not
-establish compatibility across every area, boss or ending. The function-level
-backend remains available for explicit legacy builds.
+establish compatibility across every area, boss or ending.
 
 ## Experimental Voxel 3D (first person)
 
@@ -120,9 +119,8 @@ cmake --build build-cycle-usa --config Release
 
 For Europe, use a separate build directory, `-DMETROID_VARIANT=europe` and
 the European ROM path. See [CYCLE-MIGRATION.md](CYCLE-MIGRATION.md) for details.
-An explicit `-DNESRECOMP_BACKEND=legacy` build uses the checked-in USA
-function-level sources. The remaining symbol/hint instructions below describe
-that legacy generator workflow.
+The remaining symbol/hint instructions below describe the earlier
+function-level generator workflow (`game.toml`).
 
 To create separate local Windows archives for both regions, run
 `powershell -File tools/make_release.ps1 -UsaRom F:/ROMs/metroid.nes -EuropeRom F:/ROMs/metroid-eu.nes`.
@@ -187,8 +185,6 @@ regenerate. The tool is game-agnostic — any nesrecomp title with per-revision
 | `mods/` | Declarative mod packages + their trusted plugin registration |
 | `recomp_stack.h/c` | Recompiled function call stack tracking |
 | `watchdog.h/c` | Frame timeout detection |
-| `generated/metroid_full*.c` | Auto-generated recompiled game code (do not edit) |
-| `generated/metroid_dispatch.c` | Auto-generated dispatch table (do not edit) |
 | `disasm/m1disasm/` | Annotated WLA-DX disassembly (git submodule) — source of symbols and data regions |
 | `tools/gen_symbols.py` | `.sym` → `symbols.sym` + `metroid_ram.h` |
 | `tools/extract_metroid_data_regions.py` | disassembly → `[[data_region]]` blocks |

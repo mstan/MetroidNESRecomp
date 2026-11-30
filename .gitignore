@@ -23,8 +23,8 @@ CLAUDE.md
 *.bat
 !setup.bat
 
-# Generated files from old ROM name (with # in filename)
-generated/Metroid_#_NES_*
+# Recompiler output is never committed; builds generate it in the build tree.
+/generated/
 
 # Debug tools (not part of release)
 tools/__pycache__/
