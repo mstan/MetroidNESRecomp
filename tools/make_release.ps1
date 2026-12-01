@@ -52,15 +52,14 @@ foreach ($region in $variants) {
         & (Join-Path $engine 'tools/build_cycle_windows.ps1') -ProjectRoot $root -Rom $rom -BuildDir $build -EngineRoot $engine -RecompUi $ui -CMakeArgs @("-DMETROID_VARIANT=$region")
         $cache = Get-Content -LiteralPath $cachePath -Raw
     }
-    if ((Get-CacheValue $cache 'NESRECOMP_BACKEND') -ne 'cycle' -or (Get-CacheValue $cache 'METROID_VARIANT') -ne $region) {
-        throw "Expected a cycle $region build in $build; refusing legacy or mismatched artifacts."
+    if ((Get-CacheValue $cache 'METROID_VARIANT') -ne $region) {
+        throw "Expected a $region build in $build; refusing mismatched artifacts."
     }
     $configuredSource = Get-CacheValue $cache 'CMAKE_HOME_DIRECTORY'
     if (-not $configuredSource -or [IO.Path]::GetFullPath($configuredSource).TrimEnd('\') -ine $root.TrimEnd('\')) {
         throw 'Release packaging requires the normal game project, not a private wrapper source.'
     }
-    if ((Get-CacheValue $cache 'NESRECOMP_ENABLE_TRACE') -notin @('OFF','FALSE','0') -or
-        (Get-CacheValue $cache 'METROID_PROGRESSION_QA') -in @('ON','TRUE','1')) { throw 'Release packaging requires tracing and progression QA disabled.' }
+    if ((Get-CacheValue $cache 'METROID_PROGRESSION_QA') -in @('ON','TRUE','1')) { throw 'Release packaging requires progression QA disabled.' }
     $bin = if(Test-Path -LiteralPath (Join-Path $build 'Release\MetroidNESRecomp.exe')) {Join-Path $build 'Release'} else {$build}
     $exe = Join-Path $bin 'MetroidNESRecomp.exe'
     $packages = Join-Path $bin 'mods\packages'
@@ -71,7 +70,7 @@ foreach ($region in $variants) {
     $label = if ($region -eq 'usa') { 'USA-NTSC' } else { 'Europe-PAL' }
     $wholeCrc = if ($region -eq 'usa') { 'A2C89CB9' } else { 'A591CC24' }
     $manifests = @(Get-ChildItem -LiteralPath $packages -Filter manifest.toml -File -Recurse)
-    $expectedPackages = @('metroid.enhancement.widescreen', 'metroid.enhancement.voxel-first-person',
+    $expectedPackages = @('nesrecomp.widescreen', 'metroid.enhancement.voxel-first-person',
                           'nesrecomp.developer.replay')
     $packageIds = @($manifests | ForEach-Object {
         $id = [regex]::Match((Get-Content -LiteralPath $_.FullName -Raw), '(?m)^id\s*=\s*"([^"]+)"')

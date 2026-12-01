@@ -932,7 +932,7 @@ bank = 7
 start = 0xFFD5
 end = 0xFFFA
 
-# ---- Trusted mod hooks (metroid.enhancement.widescreen) ----
+# ---- Trusted mod hooks (nesrecomp.widescreen) ----
 #
 # Codegen emits `if (nes_mod_function_entry(0xADDR)) return;` as the first
 # statement of these entries. With no plugin enabled the check returns 0 and

@@ -102,11 +102,7 @@ development reference but is intentionally not shown in release launchers.
 git clone https://github.com/mstan/MetroidNESRecomp.git
 cd MetroidNESRecomp
 
-# Windows
-setup.bat
-
-# Linux / macOS
-chmod +x setup.sh && ./setup.sh
+git submodule update --init --recursive
 ```
 
 This initializes the pinned engine and UI submodules. Cycle code generation
@@ -146,10 +142,10 @@ via `wlalink -S`, a `.sym` file of labelled addresses for each. Two tools consum
   emits the `[[data_region]]` blocks that keep the recompiler from mistaking
   tables for code. `--target` selects which `.if BUILDTARGET` branch applies.
 
-### Retargeting legacy hints to another ROM revision
+### Retargeting hints to another ROM revision
 
 `game.toml`'s hints are raw addresses, so they are revision-specific.
-**`tools/migrate_hints.py`** moves them by *label name* rather than by hand: it
+**`nesrecomp/tools/migrate_hints.py`** (the engine's tool) moves them by *label name* rather than by hand: it
 reads the old and new `.sym`, rewrites `[functions]`, `[[data_region]]`,
 `[[inline_dispatch]]`, `[[stack_bail_func]]`, `[[cond_bail_func]]`,
 `[[merge_range]]` and `[[mod_function_hook]]`, and drops anything it cannot
@@ -162,7 +158,7 @@ opcode stream. To retarget this repo at the European ROM:
 ```bash
 python tools/gen_symbols.py --target NES_PAL --rom metroid-eu.nes
 python tools/extract_metroid_data_regions.py --target NES_PAL   # replaces [[data_region]]
-python tools/migrate_hints.py --toml game.toml \
+python nesrecomp/tools/migrate_hints.py --toml game.toml \
     --old-sym disasm/m1disasm/out/M1_NES_NTSC.sym \
     --new-sym disasm/m1disasm/out/M1_NES_PAL.sym \
     --old-rom metroid.nes --new-rom metroid-eu.nes \
@@ -178,7 +174,6 @@ regenerate. The tool is game-agnostic — any nesrecomp title with per-revision
 | File | Purpose |
 |------|---------|
 | `game.toml` | Recompiler configuration (dispatch hints, data regions, extra functions) — **NTSC/USA addresses** |
-| `extras.c` | Game-specific runner hooks (frame callbacks, password save system, ROM CRC gate) |
 | `symbols.sym` | Bank-aware symbol overlay, generated from the disassembly (do not edit) |
 | `metroid_ram.h` | `MET_<Name>` RAM/MMIO defines, generated from the disassembly (do not edit) |
 | `metroid_ws*.c/h` | Opt-in widescreen mod: gating, function hooks, compositor, room decoder |
@@ -188,7 +183,7 @@ regenerate. The tool is game-agnostic — any nesrecomp title with per-revision
 | `disasm/m1disasm/` | Annotated WLA-DX disassembly (git submodule) — source of symbols and data regions |
 | `tools/gen_symbols.py` | `.sym` → `symbols.sym` + `metroid_ram.h` |
 | `tools/extract_metroid_data_regions.py` | disassembly → `[[data_region]]` blocks |
-| `tools/migrate_hints.py` | move `game.toml` addresses between ROM revisions by label name |
+| `nesrecomp/tools/migrate_hints.py` | move `game.toml` addresses between ROM revisions by label name |
 | `nesrecomp/` | Recompiler + runner framework (git submodule) |
 
 ## How It Works

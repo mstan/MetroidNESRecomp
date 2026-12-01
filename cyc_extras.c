@@ -148,14 +148,11 @@ static void password_capture_tick(uint64_t frame_count) {
     if (password_writer_failed()) s_saved_password[0] = '\0'; /* retry failed I/O */
 
     char pw[MET_PW_LEN + 1];
-    uint64_t started = watchdog_span_begin();
     int encoded = metroid_generate_password(pw, sizeof(pw));
-    watchdog_span_end("password_encode", started);
     if (encoded <= 0) return;
     if (password_is_blank(pw)) return;               /* no progress yet */
     if (strcmp(pw, s_saved_password) == 0) return;   /* unchanged */
 
-    started = watchdog_span_begin();
     if (password_writer_start(password_persist)) {
         password_writer_submit(pw, time(NULL));
         snprintf(s_saved_password, sizeof(s_saved_password), "%s", pw);
@@ -165,7 +162,6 @@ static void password_capture_tick(uint64_t frame_count) {
         if (password_persist(pw, time(NULL)))
             snprintf(s_saved_password, sizeof(s_saved_password), "%s", pw);
     }
-    watchdog_span_end("password_submit", started);
     /* Keep it ready for the prefill path on the next password screen. */
     snprintf(s_loaded_password, sizeof(s_loaded_password), "%s", pw);
     s_password = s_loaded_password;

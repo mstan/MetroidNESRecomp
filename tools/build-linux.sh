@@ -10,8 +10,7 @@ EXTRA_ARGS=""
 REGEN_CMD=""                               # code generation runs at CMake configure, into the build tree
 PREBUILD_CMD=""
 POSTBUILD_CMD=""
-# prod/debug -> framework cmake flags. NESRECOMP_ENABLE_TRACE OFF strips the TCP
-# server from production builds.
-PROD_CMAKE_FLAGS=( -DNESRECOMP_ENABLE_TRACE=OFF )
-DEBUG_CMAKE_FLAGS=( -DNESRECOMP_ENABLE_TRACE=ON )
+# prod/debug -> engine cmake flags (debug adds the window's developer surface).
+PROD_CMAKE_FLAGS=()
+DEBUG_CMAKE_FLAGS=( -DNESRECOMP_DEV_UI=ON )
 source "$NES_ENGINE/tools/build_cycle_linux.sh" "$@"

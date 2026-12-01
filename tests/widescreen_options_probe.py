@@ -15,7 +15,7 @@ import tomllib
 from widescreen_probe import Probe
 
 
-PACKAGE = "metroid.enhancement.widescreen"
+PACKAGE = "nesrecomp.widescreen"
 OPTIONS = {"actors": "viewport", "sprites": "expanded", "timing": "smooth"}
 CLI = {"actors": "actors", "sprites": "sprites", "timing": "smooth"}
 

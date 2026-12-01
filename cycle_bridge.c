@@ -154,5 +154,3 @@ static int bridge_read(const uint8_t *buf,int len,int apply) {
 }
 int met_cycle_load(const uint8_t *buf,int len) {return bridge_read(buf,len,1);}
 int met_cycle_validate(const uint8_t *buf,int len) {return bridge_read(buf,len,0);}
-uint64_t watchdog_span_begin(void){return 0;}
-void watchdog_span_end(const char *phase,uint64_t start){(void)phase;(void)start;}

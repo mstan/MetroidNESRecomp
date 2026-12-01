@@ -35,5 +35,3 @@ void met_cycle_init(void);
 int met_cycle_save(uint8_t *buf,int cap);
 int met_cycle_load(const uint8_t *buf,int len);
 int met_cycle_validate(const uint8_t *buf,int len);
-uint64_t watchdog_span_begin(void);
-void watchdog_span_end(const char *phase,uint64_t start);

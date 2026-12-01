@@ -2,8 +2,8 @@
  * mods/widescreen_plugin.c — trusted plugin registration for the Metroid
  * widescreen package.
  *
- * The package (mods/preloaded/packages/metroid.enhancement.widescreen) is
- * declarative: it names this plugin id and its presentation/PC options. The
+ * The package is the engine's Widescreen mod (nesrecomp.widescreen); this
+ * title adds its own options (mods/widescreen_options.toml). The
  * feature lives in metroid_ws.c, metroid_ws_render.c and metroid_ws_actors.c; this
  * file only wires the mod runtime to it.
  *
@@ -12,6 +12,7 @@
  * enables them and metroid_ws_disable() (the reset callback, which the
  * runtime runs before any activation) turns them back off.
  */
+#include "cyc_widescreen.h"
 #include "mod_runtime.h"
 #include "mod_function_hooks.h"
 #include "mod_savestate.h"
@@ -25,7 +26,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-#define WS_PACKAGE_ID "metroid.enhancement.widescreen"
+#define WS_PACKAGE_ID "nesrecomp.widescreen"
 #define WS_FEATURE_ID "widescreen"
 #define WS_PLUGIN_ID  "metroid.widescreen"
 
@@ -77,8 +78,15 @@ static void activate_widescreen(void) {
     met_actors_configure(actors, sprites, smooth);
 }
 
+/* The engine owns the Widescreen mod (cyc_widescreen.h); this is the hook. */
+static void apply_widescreen(void *ctx, bool on, const char *aspect) {
+    (void)ctx; (void)aspect;
+    if (on) activate_widescreen(); else reset_widescreen();
+}
+static const CycWidescreen s_widescreen = { apply_widescreen, NULL };
+
 NES_MOD_CONSTRUCTOR(register_metroid_widescreen_plugin) {
-    int ok = nes_mod_register_reset_callback(reset_widescreen);
+    int ok = cyc_widescreen_register(&s_widescreen);
     ok &= nes_mod_register_function_entry_plugin("metroid.widescreen.world",0xCB29,met_actors_hook_world);
     ok &= nes_mod_register_function_entry_plugin("metroid.widescreen.spawn",0xEB0C,met_actors_hook_spawn);
     ok &= nes_mod_register_function_entry_plugin("metroid.widescreen.proximity",0xF75B,met_actors_hook_proximity);
@@ -88,7 +96,6 @@ NES_MOD_CONSTRUCTOR(register_metroid_widescreen_plugin) {
     ok &= nes_mod_register_function_entry_plugin("metroid.widescreen.doors",0x8B79,met_actors_hook_doors);
     ok &= nes_mod_register_function_entry_plugin("metroid.widescreen.draw-object",0xDE47,met_actors_hook_draw_object);
     ok &= nes_mod_register_function_entry_plugin("metroid.widescreen.draw-frame",0xDE4A,met_actors_hook_draw_object);
-    ok &= nes_mod_register_activation_plugin(WS_PLUGIN_ID, activate_widescreen);
     ok &= nes_mod_register_function_entry_plugin(
               "metroid.widescreen.is-object-visible",
               WS_ADDR_IS_OBJECT_VISIBLE, metroid_ws_hook_is_object_visible);
