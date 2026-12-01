@@ -47,7 +47,8 @@ if(NESRECOMP_BACKEND STREQUAL "cycle")
     nesrecomp_add_cycle_game(MetroidNESRecomp
         ROM "${NESRECOMP_ROM}" GAME_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/game-cycle-${METROID_VARIANT}.toml"
         RECOMPILER "${NESRECOMP_HOST_COMPILER}" SEED_FILE "${CMAKE_CURRENT_SOURCE_DIR}/cyc_seeds_${METROID_VARIANT}.txt"
-        MODS GAME_ID "metroid-nes" PLAYERS 1 REGION ${met_region}
+        GAME_ID "metroid-nes" PLAYERS 1 REGION ${met_region}
+        WIDESCREEN WIDESCREEN_OPTIONS "${CMAKE_CURRENT_SOURCE_DIR}/mods/widescreen_options.toml"
         PASSWORD_SAVE "metroid.srm" PASSWORD_SAVE_LABEL "Password"
         BOXART "${CMAKE_CURRENT_SOURCE_DIR}/boxart.tga"
         HOST_EXTRAS cyc_extras.c cycle_bridge.c password_writer.c metroid_ws.c metroid_ws_render.c metroid_ws_actors.c

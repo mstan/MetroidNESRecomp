@@ -71,7 +71,7 @@ foreach ($region in $variants) {
     $label = if ($region -eq 'usa') { 'USA-NTSC' } else { 'Europe-PAL' }
     $wholeCrc = if ($region -eq 'usa') { 'A2C89CB9' } else { 'A591CC24' }
     $manifests = @(Get-ChildItem -LiteralPath $packages -Filter manifest.toml -File -Recurse)
-    $expectedPackages = @('metroid.enhancement.widescreen', 'metroid.enhancement.voxel-first-person',
+    $expectedPackages = @('nesrecomp.widescreen', 'metroid.enhancement.voxel-first-person',
                           'nesrecomp.developer.replay')
     $packageIds = @($manifests | ForEach-Object {
         $id = [regex]::Match((Get-Content -LiteralPath $_.FullName -Raw), '(?m)^id\s*=\s*"([^"]+)"')
