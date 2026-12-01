@@ -72,13 +72,13 @@ foreach ($region in $variants) {
     $wholeCrc = if ($region -eq 'usa') { 'A2C89CB9' } else { 'A591CC24' }
     $manifests = @(Get-ChildItem -LiteralPath $packages -Filter manifest.toml -File -Recurse)
     $expectedPackages = @('metroid.enhancement.widescreen', 'metroid.enhancement.voxel-first-person',
-                          'nesrecomp.developer.replay', 'nesrecomp.twitch-chat')
+                          'nesrecomp.developer.replay')
     $packageIds = @($manifests | ForEach-Object {
         $id = [regex]::Match((Get-Content -LiteralPath $_.FullName -Raw), '(?m)^id\s*=\s*"([^"]+)"')
         if (-not $id.Success) { throw "Missing package identity: $($_.FullName)" }
         $id.Groups[1].Value
     })
-    if (@(Compare-Object $expectedPackages $packageIds).Count) { throw 'Expected the two game packages and generated replay/chat packages.' }
+    if (@(Compare-Object $expectedPackages $packageIds).Count) { throw 'Expected the two game packages and generated replay package.' }
     foreach ($manifest in $manifests) {
         $text = Get-Content -LiteralPath $manifest.FullName -Raw
         $targets = [regex]::Matches($text, '(?m)^rom_crc32\s*=\s*"([^"]+)"')
