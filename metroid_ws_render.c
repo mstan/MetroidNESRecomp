@@ -37,7 +37,6 @@
  * game's "name table 3" onto physical 1).
  */
 #include "metroid_ws.h"
-#include "watchdog.h"
 #include "metroid_ws_zp.h"
 /*
  * metroid_ram.h (generated) also names the three room-decoder pointers that
@@ -767,7 +766,6 @@ int met_render_frame(uint32_t *out, int out_w, int out_h, int native_x0,
     if (!s_gate_wide) { s_stats.frames_fallback++; return 0; }
     if (!met_render_camera(&origin_x, &origin_y, &horiz)) { s_stats.frames_fallback++; return 0; }
     if (!ensure_bg_opaque(out_w)) { s_stats.frames_fallback++; return 0; }
-    uint64_t started = watchdog_span_begin();
 #ifdef METROID_CYCLE
     /* The CPU camera already describes the next update. Draw against the
      * scroll actually used by the cycle PPU for this picture. */
@@ -870,6 +868,5 @@ int met_render_frame(uint32_t *out, int out_w, int out_h, int native_x0,
     if (!met_actors_draw(out, out_w, native_x0, s_bg_opaque, s_hud == MET_WS_HUD_EDGES))
         ppu_renderer_draw_sprites_wide(out, out_w, native_x0, s_bg_opaque, place_sprite, NULL);
     s_stats.frames_wide++;
-    watchdog_span_end("widescreen_render", started);
     return 1;
 }
