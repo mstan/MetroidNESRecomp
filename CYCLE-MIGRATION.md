@@ -133,9 +133,11 @@ earlier PAL corridor qualification to all these routes.
 ## Regional archives
 
 `tools/make_release.ps1` builds and stages the USA/NTSC cycle preview by
-default. Use `-Variant europe` or `-Variant both` for explicit PAL builds.
+default, through the engine packager, with the optimized release build
+profile. Use `-Variant europe` or `-Variant both` for explicit PAL builds.
 `-SkipBuild` packages existing `build-cycle-usa` and
-`build-cycle-europe` Release outputs. It verifies backend/region cache values
+`build-cycle-europe` Release outputs; a tree built with the quick profile is
+refused. It verifies backend/region cache values
 and package CRCs, copies built launcher assets and regional packages, and
 excludes ROMs, settings, mod selections and player progress. It creates local
 archives under `release/`; it never publishes them.

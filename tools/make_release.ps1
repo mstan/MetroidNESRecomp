@@ -5,6 +5,8 @@ No ROM or player data ships. This script does not publish releases.
   powershell -File tools\make_release.ps1 -UsaRom F:\ROMs\metroid.nes -EuropeRom F:\ROMs\metroid-eu.nes
   powershell -File tools\make_release.ps1 -SkipBuild
 
+Builds go through the engine packager, which builds the optimized release
+profile and refuses to package any other tree (also under -SkipBuild).
 Existing regional CMake caches retain engine/compiler overrides and ROM paths.
 Use -Variant europe or both to include explicit Europe/PAL builds.
 #>
@@ -14,7 +16,8 @@ param(
     [string]$EuropeRom,
     [string]$BuildDir,
     [string]$ArchiveName,
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [ValidateSet('', 'MinGW', 'MSVC')][string]$Toolchain = ''
 )
 $ErrorActionPreference = 'Stop'
 if ($Variant -eq 'both' -and ($BuildDir -or $ArchiveName)) { throw 'Custom BuildDir/ArchiveName requires one explicit variant.' }
@@ -28,64 +31,32 @@ function Get-CacheValue([string]$Cache, [string]$Name) {
     if ($match.Success) { return $match.Groups[1].Value.TrimEnd("`r") }
     return ''
 }
-
-if (-not $SkipBuild) {
-    $cmake = 'C:\Program Files\CMake\bin\cmake.exe'
-    if (-not (Test-Path -LiteralPath $cmake)) {
-        $cmake = (Get-Command cmake.exe -ErrorAction Stop).Source
-    }
+function Read-Cache([string]$Path) {
+    if (Test-Path -LiteralPath $Path) { return Get-Content -LiteralPath $Path -Raw }
+    return ''
 }
+
 $variants = if ($Variant -eq 'both') { @('usa', 'europe') } else { @($Variant) }
 foreach ($region in $variants) {
     $build = if($BuildDir) { [IO.Path]::GetFullPath($(if([IO.Path]::IsPathRooted($BuildDir)){$BuildDir}else{Join-Path $root $BuildDir})) } else { Join-Path $root "build-cycle-$region" }
     $cachePath = Join-Path $build 'CMakeCache.txt'
-    $cache = if (Test-Path -LiteralPath $cachePath) { Get-Content -LiteralPath $cachePath -Raw } else { '' }
+    $cache = Read-Cache $cachePath
+    $engineRoot = Get-CacheValue $cache 'NESRECOMP_ROOT'
+    if (-not $engineRoot) { $engineRoot = Join-Path $root 'nesrecomp' }
+    $ui = Get-CacheValue $cache 'NESRECOMP_RECOMP_UI'
+    $rom = ''
     if (-not $SkipBuild) {
         $rom = if ($region -eq 'usa') { $UsaRom } else { $EuropeRom }
         if (-not $rom) { $rom = Get-CacheValue $cache 'NESRECOMP_ROM' }
         if (-not $rom) { $rom = Join-Path $root $(if ($region -eq 'usa') { 'metroid.nes' } else { 'metroid-eu.nes' }) }
         if (-not (Test-Path -LiteralPath $rom -PathType Leaf)) { throw "Missing $region ROM: $rom. Supply -UsaRom/-EuropeRom." }
         $rom = (Resolve-Path -LiteralPath $rom).Path
-        $engine=Get-CacheValue $cache 'NESRECOMP_ROOT'
-        if (-not $engine) { $engine=Join-Path $root 'nesrecomp' }
-        $ui=Get-CacheValue $cache 'NESRECOMP_RECOMP_UI'
-        & (Join-Path $engine 'tools/build_cycle_windows.ps1') -ProjectRoot $root -Rom $rom -BuildDir $build -EngineRoot $engine -RecompUi $ui -CMakeArgs @("-DMETROID_VARIANT=$region")
-        $cache = Get-Content -LiteralPath $cachePath -Raw
-    }
-    if ((Get-CacheValue $cache 'METROID_VARIANT') -ne $region) {
-        throw "Expected a $region build in $build; refusing mismatched artifacts."
-    }
-    $configuredSource = Get-CacheValue $cache 'CMAKE_HOME_DIRECTORY'
-    if (-not $configuredSource -or [IO.Path]::GetFullPath($configuredSource).TrimEnd('\') -ine $root.TrimEnd('\')) {
-        throw 'Release packaging requires the normal game project, not a private wrapper source.'
-    }
-    if ((Get-CacheValue $cache 'METROID_PROGRESSION_QA') -in @('ON','TRUE','1')) { throw 'Release packaging requires progression QA disabled.' }
-    $bin = if(Test-Path -LiteralPath (Join-Path $build 'Release\MetroidNESRecomp.exe')) {Join-Path $build 'Release'} else {$build}
-    $exe = Join-Path $bin 'MetroidNESRecomp.exe'
-    $packages = Join-Path $bin 'mods\packages'
-    foreach ($dependency in @($exe, (Join-Path $bin 'SDL2.dll'), (Join-Path $bin 'assets'), $packages)) {
-        if (-not (Test-Path -LiteralPath $dependency)) { throw "Missing release dependency: $dependency" }
     }
     $crc = if ($region -eq 'usa') { '70080810' } else { '7751588d' }
     $label = if ($region -eq 'usa') { 'USA-NTSC' } else { 'Europe-PAL' }
     $wholeCrc = if ($region -eq 'usa') { 'A2C89CB9' } else { 'A591CC24' }
-    $manifests = @(Get-ChildItem -LiteralPath $packages -Filter manifest.toml -File -Recurse)
-    $expectedPackages = @('nesrecomp.widescreen', 'metroid.enhancement.voxel-first-person',
-                          'nesrecomp.developer.replay')
-    $packageIds = @($manifests | ForEach-Object {
-        $id = [regex]::Match((Get-Content -LiteralPath $_.FullName -Raw), '(?m)^id\s*=\s*"([^"]+)"')
-        if (-not $id.Success) { throw "Missing package identity: $($_.FullName)" }
-        $id.Groups[1].Value
-    })
-    if (@(Compare-Object $expectedPackages $packageIds).Count) { throw 'Expected the two game packages and generated replay package.' }
-    foreach ($manifest in $manifests) {
-        $text = Get-Content -LiteralPath $manifest.FullName -Raw
-        $targets = [regex]::Matches($text, '(?m)^rom_crc32\s*=\s*"([^"]+)"')
-        if ($targets.Count -ne 1 -or $targets[0].Groups[1].Value -cne $crc) { throw "Wrong region in $($manifest.FullName)" }
-    }
-    if (Test-Path -LiteralPath (Join-Path $packages 'metroid.enhancement.voxel-diorama')) { throw 'Retired diorama package must not ship.' }
-    $engineRoot = Get-CacheValue $cache 'NESRECOMP_ROOT'
-    if (-not $engineRoot) { $engineRoot = Join-Path $root 'nesrecomp' }
+    # Filled by the stage hook from the built tree, then checked against the stage.
+    $catalog = @{ Packages = ''; Manifests = @() }
         $readme = @"
 Metroid - $label cycle preview
 
@@ -120,14 +91,62 @@ captures Windows loader failures.
 "@
     $extra=@{'licenses/Game-PERMISSIONS.md'=(Join-Path $root 'PERMISSIONS.md')}
     foreach ($doc in 'WIDESCREEN.md','RELEASE_NOTES.md','CYCLE-MIGRATION.md') { $extra[$doc]=Join-Path $root $doc }
+    # Runs after the packager's build (or its -SkipBuild check), on the built tree.
+    $stageHook = {
+        param($stage, $bin)
+        $built = Read-Cache $cachePath
+        if ((Get-CacheValue $built 'METROID_VARIANT') -ne $region) {
+            throw "Expected a $region build in $build; refusing mismatched artifacts."
+        }
+        $configuredSource = Get-CacheValue $built 'CMAKE_HOME_DIRECTORY'
+        if (-not $configuredSource -or [IO.Path]::GetFullPath($configuredSource).TrimEnd('\') -ine $root.TrimEnd('\')) {
+            throw 'Release packaging requires the normal game project, not a private wrapper source.'
+        }
+        if ((Get-CacheValue $built 'METROID_PROGRESSION_QA') -in @('ON','TRUE','1')) { throw 'Release packaging requires progression QA disabled.' }
+        $packages = Join-Path $bin 'mods\packages'
+        if (-not (Test-Path -LiteralPath $packages)) { throw "Missing release dependency: $packages" }
+        $manifests = @(Get-ChildItem -LiteralPath $packages -Filter manifest.toml -File -Recurse)
+        $expectedPackages = @('nesrecomp.widescreen', 'metroid.enhancement.voxel-first-person',
+                              'nesrecomp.developer.replay')
+        $packageIds = @($manifests | ForEach-Object {
+            $id = [regex]::Match((Get-Content -LiteralPath $_.FullName -Raw), '(?m)^id\s*=\s*"([^"]+)"')
+            if (-not $id.Success) { throw "Missing package identity: $($_.FullName)" }
+            $id.Groups[1].Value
+        })
+        if (@(Compare-Object $expectedPackages $packageIds).Count) { throw 'Expected the two game packages and generated replay package.' }
+        foreach ($manifest in $manifests) {
+            $text = Get-Content -LiteralPath $manifest.FullName -Raw
+            $targets = [regex]::Matches($text, '(?m)^rom_crc32\s*=\s*"([^"]+)"')
+            if ($targets.Count -ne 1 -or $targets[0].Groups[1].Value -cne $crc) { throw "Wrong region in $($manifest.FullName)" }
+        }
+        if (Test-Path -LiteralPath (Join-Path $packages 'metroid.enhancement.voxel-diorama')) { throw 'Retired diorama package must not ship.' }
+        # The archive's catalog is this build's regional catalog, not the unfiltered source one.
+        $stagedMods = Join-Path $stage 'mods'
+        if (Test-Path -LiteralPath $stagedMods) { Remove-Item -LiteralPath $stagedMods -Recurse -Force }
+        New-Item -ItemType Directory -Path $stagedMods | Out-Null
+        Copy-Item -LiteralPath $packages -Destination (Join-Path $stagedMods 'packages') -Recurse
+        $catalog.Packages = $packages
+        $catalog.Manifests = $manifests
+    }
     $check = {
         param($stage)
-        foreach ($manifest in $manifests) {
-            $relative = $manifest.FullName.Substring($packages.Length).TrimStart('\','/')
+        if (-not $catalog.Manifests.Count) { throw 'Regional catalog was not staged.' }
+        foreach ($manifest in $catalog.Manifests) {
+            $relative = $manifest.FullName.Substring($catalog.Packages.Length).TrimStart('\','/')
             $staged = Join-Path $stage "mods/packages/$relative"
             if (-not (Test-Path -LiteralPath $staged) -or (Get-FileHash -LiteralPath $manifest.FullName).Hash -ne (Get-FileHash -LiteralPath $staged).Hash) { throw 'Packaged regional catalog differs.' }
         }
     }
     $name=if($ArchiveName){$ArchiveName}else{"MetroidNESRecomp-$label-cycle-preview-windows-x64.zip"}
-    & (Join-Path $engineRoot 'tools/package_cycle_windows.ps1') -ProjectRoot $root -Target MetroidNESRecomp -Title Metroid -BuildDir $build -SkipBuild -ArchiveName $name -ReadmeText $readme -AdditionalFiles $extra -ValidateStage $check -PackageRoot $packages
+    $packageArgs = @{
+        ProjectRoot = $root; Target = 'MetroidNESRecomp'; Title = 'Metroid'; BuildDir = $build
+        ArchiveName = $name; ReadmeText = $readme; AdditionalFiles = $extra
+        StageHook = $stageHook; ValidateStage = $check
+    }
+    if ($SkipBuild) { $packageArgs.SkipBuild = $true } else {
+        $packageArgs.Rom = $rom; $packageArgs.EngineRoot = $engineRoot; $packageArgs.RecompUi = $ui
+        $packageArgs.CMakeArgs = @("-DMETROID_VARIANT=$region")
+        if ($Toolchain) { $packageArgs.Toolchain = $Toolchain }
+    }
+    & (Join-Path $engineRoot 'tools/package_cycle_windows.ps1') @packageArgs
 }
