@@ -1,5 +1,5 @@
 <#
-Build a local USA/NTSC Windows cycle preview archive by default.
+Build a local USA/NTSC Windows archive by default.
 No ROM or player data ships. This script does not publish releases.
 
   powershell -File tools\make_release.ps1 -UsaRom F:\ROMs\metroid.nes -EuropeRom F:\ROMs\metroid-eu.nes
@@ -9,6 +9,7 @@ Builds go through the engine packager, which builds the optimized release
 profile and refuses to package any other tree (also under -SkipBuild).
 Existing regional CMake caches retain engine/compiler overrides and ROM paths.
 Use -Variant europe or both to include explicit Europe/PAL builds.
+Use -Version for the release version in the default archive filename.
 #>
 param(
     [ValidateSet('both', 'usa', 'europe')][string]$Variant = 'usa',
@@ -16,6 +17,7 @@ param(
     [string]$EuropeRom,
     [string]$BuildDir,
     [string]$ArchiveName,
+    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '0.2.7',
     [switch]$SkipBuild,
     [ValidateSet('', 'MinGW', 'MSVC')][string]$Toolchain = ''
 )
@@ -137,7 +139,7 @@ captures Windows loader failures.
             if (-not (Test-Path -LiteralPath $staged) -or (Get-FileHash -LiteralPath $manifest.FullName).Hash -ne (Get-FileHash -LiteralPath $staged).Hash) { throw 'Packaged regional catalog differs.' }
         }
     }
-    $name=if($ArchiveName){$ArchiveName}else{"MetroidNESRecomp-$label-cycle-preview-windows-x64.zip"}
+    $name=if($ArchiveName){$ArchiveName}else{"MetroidNESRecomp-$Version-$label-windows-x64.zip"}
     $packageArgs = @{
         ProjectRoot = $root; Target = 'MetroidNESRecomp'; Title = 'Metroid'; BuildDir = $build
         ArchiveName = $name; ReadmeText = $readme; AdditionalFiles = $extra
