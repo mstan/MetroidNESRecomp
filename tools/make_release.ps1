@@ -9,7 +9,8 @@ Builds go through the engine packager, which builds the optimized release
 profile and refuses to package any other tree (also under -SkipBuild).
 Existing regional CMake caches retain engine/compiler overrides and ROM paths.
 Use -Variant europe or both to include explicit Europe/PAL builds.
-Use -Version for the release version in the default archive filename.
+The default archive version comes from CMakeLists.txt (NESRECOMP_GAME_VERSION).
+Use -Version to override it, or -ArchiveName to supply the complete filename.
 #>
 param(
     [ValidateSet('both', 'usa', 'europe')][string]$Variant = 'usa',
@@ -17,7 +18,7 @@ param(
     [string]$EuropeRom,
     [string]$BuildDir,
     [string]$ArchiveName,
-    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '0.2.7',
+    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,
     [switch]$SkipBuild,
     [ValidateSet('', 'MinGW', 'MSVC')][string]$Toolchain = ''
 )
@@ -25,6 +26,12 @@ $ErrorActionPreference = 'Stop'
 if ($Variant -eq 'both' -and ($BuildDir -or $ArchiveName)) { throw 'Custom BuildDir/ArchiveName requires one explicit variant.' }
 if ($ArchiveName -and ([IO.Path]::GetFileName($ArchiveName) -cne $ArchiveName -or -not $ArchiveName.EndsWith('.zip'))) { throw 'ArchiveName must be a ZIP filename.' }
 $root = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
+if (-not $Version -and -not $ArchiveName) {
+    $versions = [regex]::Matches((Get-Content -LiteralPath (Join-Path $root 'CMakeLists.txt') -Raw),
+        '(?m)^\s*set\(\s*NESRECOMP_GAME_VERSION\s+"(?<version>\d+\.\d+\.\d+)"(?:\s|\))')
+    if ($versions.Count -ne 1) { throw 'Cannot read the project version from CMakeLists.txt. Supply -Version or -ArchiveName.' }
+    $Version = $versions[0].Groups['version'].Value
+}
 $out = Join-Path $root 'release'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 
