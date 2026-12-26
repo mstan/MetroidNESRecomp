@@ -9,6 +9,9 @@ Builds go through the engine packager, which builds the optimized release
 profile and refuses to package any other tree (also under -SkipBuild).
 Existing regional CMake caches retain engine/compiler overrides and ROM paths.
 Use -Variant europe or both to include explicit Europe/PAL builds.
+-HdPack names the Metroid HD 2.1.2 download (ZIP or folder). It is only read to
+compile the cartridge its patch makes, and never packaged. A USA release needs it
+once per build cache; without it the HD pack mod would run on the interpreter.
 The default archive version comes from CMakeLists.txt (NESRECOMP_GAME_VERSION).
 Use -Version to override it, or -ArchiveName to supply the complete filename.
 #>
@@ -19,6 +22,7 @@ param(
     [string]$BuildDir,
     [string]$ArchiveName,
     [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,
+    [string]$HdPack,
     [switch]$SkipBuild,
     [ValidateSet('', 'MinGW', 'MSVC')][string]$Toolchain = ''
 )
@@ -85,7 +89,7 @@ passwords carry progress between backends. --no-save disables persistence.
 
 Metroid Widescreen starts enabled with adaptive Fit for fresh profiles.
 Saved player choices are preserved. Voxel 3D (first person) remains optional
-and starts disabled. Widescreen offers Fit, 16:9, 21:9 and 32:9, plus optional
+and starts disabled.$(if ($region -eq 'usa') { "`nThe HD pack mod plays the Metroid HD pack you download from its creators: open Mods,`nHD pack, select the ZIP as it is and turn it on." }) Widescreen offers Fit, 16:9, 21:9 and 32:9, plus optional
 viewport actors, expanded sprites and reduced slowdown. These enhancements
 remain experimental; see WIDESCREEN.md for their coverage and limitations.
 First-person camera: numpad 8/2 pitch, 4/6 yaw, 7/9 roll, +/- field of view,
@@ -111,18 +115,20 @@ captures Windows loader failures.
         if (-not $configuredSource -or [IO.Path]::GetFullPath($configuredSource).TrimEnd('\') -ine $root.TrimEnd('\')) {
             throw 'Release packaging requires the normal game project, not a private wrapper source.'
         }
+        if ($region -eq 'usa' -and -not (Get-CacheValue $built 'METROID_HD_PACK')) { throw 'A USA release needs -HdPack: its build has no program for the HD pack mod.' }
         if ((Get-CacheValue $built 'METROID_PROGRESSION_QA') -in @('ON','TRUE','1')) { throw 'Release packaging requires progression QA disabled.' }
         $packages = Join-Path $bin 'mods\packages'
         if (-not (Test-Path -LiteralPath $packages)) { throw "Missing release dependency: $packages" }
         $manifests = @(Get-ChildItem -LiteralPath $packages -Filter manifest.toml -File -Recurse)
         $expectedPackages = @('nesrecomp.widescreen', 'metroid.enhancement.voxel-first-person',
                               'nesrecomp.developer.replay')
+        if ($region -eq 'usa') { $expectedPackages += 'metroid.hd' }
         $packageIds = @($manifests | ForEach-Object {
             $id = [regex]::Match((Get-Content -LiteralPath $_.FullName -Raw), '(?m)^id\s*=\s*"([^"]+)"')
             if (-not $id.Success) { throw "Missing package identity: $($_.FullName)" }
             $id.Groups[1].Value
         })
-        if (@(Compare-Object $expectedPackages $packageIds).Count) { throw 'Expected the two game packages and generated replay package.' }
+        if (@(Compare-Object $expectedPackages $packageIds).Count) { throw "Expected these packages: $($expectedPackages -join ', ')." }
         foreach ($manifest in $manifests) {
             $text = Get-Content -LiteralPath $manifest.FullName -Raw
             $targets = [regex]::Matches($text, '(?m)^rom_crc32\s*=\s*"([^"]+)"')
@@ -155,6 +161,7 @@ captures Windows loader failures.
     if ($SkipBuild) { $packageArgs.SkipBuild = $true } else {
         $packageArgs.Rom = $rom; $packageArgs.EngineRoot = $engineRoot; $packageArgs.RecompUi = $ui
         $packageArgs.CMakeArgs = @("-DMETROID_VARIANT=$region")
+        if ($HdPack -and $region -eq 'usa') { $packageArgs.CMakeArgs += "-DMETROID_HD_PACK=$((Resolve-Path -LiteralPath $HdPack).Path)" }
         if ($Toolchain) { $packageArgs.Toolchain = $Toolchain }
     }
     & (Join-Path $engineRoot 'tools/package_cycle_windows.ps1') @packageArgs
