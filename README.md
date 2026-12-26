@@ -87,6 +87,28 @@ Numpad 0 toggles the live view and Numpad 5 restores package defaults.
 The earlier room-diorama package remains archived under `mods/hidden` for
 development reference but is intentionally not shown in release launchers.
 
+## HD pack
+
+The USA version can play with the graphics and music of the
+[Metroid HD pack](https://www.romhacking.net/forum/index.php?topic=26811.0) (2.1.2),
+made by its own creators, who are credited in its readme. The pack is not included.
+
+1. Download the pack from its creators' page. Leave the ZIP as it is.
+2. In the launcher, open **Mods**, then **HD pack**, choose **Select file** and
+   pick the ZIP. It is imported once; you can delete the download afterwards.
+3. Turn **HD pack** on and press Play.
+
+Keep using your original ROM. The pack brings changes to the game itself (a map,
+save slots, faster running); they are applied in memory each time you play, and your
+ROM file stays as it is.
+
+- **Widescreen**, **Voxel 3D** and **HD pack** are alternatives: turning one on
+  turns the others off.
+- With the pack on, progress is kept in the pack's own save slots, in a
+  file of their own in the game's `saves` folder. The saved password belongs to the original game and is left
+  alone. Save states belong to the mode they were made in.
+- Turn the option off and the game is the original again.
+
 ## Building
 
 ### Prerequisites
@@ -118,8 +140,13 @@ the European ROM path. See [CYCLE-MIGRATION.md](CYCLE-MIGRATION.md) for details.
 The remaining symbol/hint instructions below describe the earlier
 function-level generator workflow (`game.toml`).
 
+To compile the cartridge the [HD pack](#hd-pack) makes of the USA ROM as well,
+add `-DMETROID_HD_PACK=F:/Downloads/MetroidHD.zip` (the download, or a folder
+with its contents). Only its patch is read, and the result stays in the build
+directory. Without it the HD pack works, but its game runs on the interpreter.
+
 To create separate local Windows archives for both regions, run
-`powershell -File tools/make_release.ps1 -UsaRom F:/ROMs/metroid.nes -EuropeRom F:/ROMs/metroid-eu.nes`.
+`powershell -File tools/make_release.ps1 -UsaRom F:/ROMs/metroid.nes -EuropeRom F:/ROMs/metroid-eu.nes -HdPack F:/Downloads/MetroidHD.zip`.
 Existing regional build caches retain their ROM paths. Use `-SkipBuild` to
 package already-built cycle executables, or `-Variant usa|europe` to select
 one region. Archives contain the selected region's mod packages and no ROM,

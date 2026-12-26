@@ -1,3 +1,11 @@
+# Next - HD pack
+
+New mod **HD pack** (USA version, off by default): play with the graphics and
+music of the Metroid HD pack 2.1.2. Download the pack from its creators, then
+open Mods, HD pack, select the ZIP as it is and turn it on. The pack is not
+included. While it is on, Widescreen and Voxel 3D are off, and progress is kept
+in the pack's own save slots; your saved password stays with the original game.
+
 # v0.2.6 - Windows USA cycle preview
 
 Widescreen starts enabled with adaptive Fit for fresh profiles. Saved mod and

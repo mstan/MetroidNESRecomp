@@ -11,6 +11,8 @@ if retired.exists():
     shutil.rmtree(retired)
 for file in src.rglob('*'):
     if not file.is_file():continue
+    # The HD pack and its patch are made for the USA ROM.
+    if variant=='europe' and 'metroid.hd' in file.relative_to(src).parts:continue
     target=dst/file.relative_to(src);target.parent.mkdir(parents=True,exist_ok=True)
     if file.name=='manifest.toml':
         text=file.read_text(encoding='utf-8-sig')

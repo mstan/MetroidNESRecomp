@@ -1,0 +1,27 @@
+format_version = 1
+id = "metroid.hd"
+version = "1.0.0"
+name = "HD pack"
+description = "Play with the graphics and music of the Metroid HD pack by its creators. Download the pack from their page, then add it here. The pack is not included."
+resolver = "declarative"
+
+# The pack and its patch are made for this ROM only.
+[[target]]
+game_id = "metroid-nes"
+rom_crc32 = "70080810"
+
+[[feature]]
+id = "hd-pack"
+name = "HD pack"
+description = "Replaces the graphics and music. The picture keeps its original shape, so Widescreen and Voxel 3D are off while it is on. The pack keeps progress in its own save slots; your saved password stays with the original game."
+group = "Display"
+default_enabled = false
+exclusive_group = "display-mode"
+
+[[hd_pack]]
+feature = "hd-pack"
+source = "mesen"
+resource_id = "source-pack"
+label = "Metroid HD pack download"
+description = "Select the ZIP you downloaded, as it is. Metroid HD 2.1.2 is supported."
+rules_sha1 = "1728dc8cf9e4512390eeb477911aea0de13eb334"
