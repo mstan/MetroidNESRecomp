@@ -5,7 +5,7 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 
 set(NESRECOMP_ROOT ${CMAKE_SOURCE_DIR}/nesrecomp CACHE PATH "NESRecomp engine checkout")
-set(NESRECOMP_GAME_VERSION "0.2.6" CACHE STRING "Game release version")
+set(NESRECOMP_GAME_VERSION "0.3.0" CACHE STRING "Game release version")
 
 # nesrecomp/ and recomp-ui/ are git submodules (see .gitmodules); the pinned
 # commits are the gitlinks recorded in this repo. Clone with --recursive, or run

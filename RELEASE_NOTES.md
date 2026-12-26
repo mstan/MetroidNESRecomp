@@ -1,4 +1,4 @@
-# Next - HD pack
+# v0.3.0 - HD pack
 
 New mod **HD pack** (USA version, off by default): play with the graphics and
 music of the Metroid HD pack 2.1.2. Download the pack from its creators, then
