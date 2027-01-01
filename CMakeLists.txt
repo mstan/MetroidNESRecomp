@@ -5,7 +5,7 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 
 set(NESRECOMP_ROOT ${CMAKE_SOURCE_DIR}/nesrecomp CACHE PATH "NESRecomp engine checkout")
-set(NESRECOMP_GAME_VERSION "0.3.0" CACHE STRING "Game release version")
+set(NESRECOMP_GAME_VERSION "0.3.1" CACHE STRING "Game release version")
 
 # nesrecomp/ and recomp-ui/ are git submodules (see .gitmodules); the pinned
 # commits are the gitlinks recorded in this repo. Clone with --recursive, or run
@@ -40,7 +40,7 @@ include("${NESRECOMP_ROOT}/runner/cyc/project.cmake")
 # The HD pack mod (mods/preloaded, metroid.hd) turns the player's USA ROM into a
 # larger cartridge in memory. Given the pack, this build also carries the program
 # compiled from that cartridge; without it an HD game runs on the interpreter.
-set(METROID_HD_PACK "" CACHE PATH "Metroid HD 2.1.2 download (ZIP or folder), only read to compile its cartridge")
+set(METROID_HD_PACK "" CACHE PATH "Metroid HD 2.1.3 or 2.1.2 download (ZIP or folder), only read to compile its cartridge")
 if(METROID_HD_PACK)
     if(NOT METROID_VARIANT STREQUAL "usa")
         message(FATAL_ERROR "METROID_HD_PACK needs METROID_VARIANT usa: the pack is made for that ROM")

@@ -1,3 +1,10 @@
+# v0.3.1 - HD pack 2.1.3
+
+- The HD pack mod also takes Metroid HD 2.1.3: select the downloaded ZIP as it
+  is, or the `MetroidHD.zip` inside it. 2.1.2 still works.
+- It no longer depends on the header of your ROM file ("the patched cartridge
+  is not supported", "a different original ROM revision").
+
 # v0.3.0 - HD pack
 
 New mod **HD pack** (USA version, off by default): play with the graphics and

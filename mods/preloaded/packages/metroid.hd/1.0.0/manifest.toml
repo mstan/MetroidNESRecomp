@@ -23,5 +23,6 @@ feature = "hd-pack"
 source = "mesen"
 resource_id = "source-pack"
 label = "Metroid HD pack download"
-description = "Select the ZIP you downloaded, as it is. Metroid HD 2.1.2 is supported."
-rules_sha1 = "1728dc8cf9e4512390eeb477911aea0de13eb334"
+description = "Select the ZIP you downloaded, as it is. Metroid HD 2.1.3 and 2.1.2 are supported."
+# 2.1.3, then 2.1.2. Both carry the same cartridge patch.
+rules_sha1 = "b2917f8eb1289f3499f357b51b95a86a7321c36a, 1728dc8cf9e4512390eeb477911aea0de13eb334"

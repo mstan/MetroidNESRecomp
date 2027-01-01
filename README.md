@@ -90,7 +90,7 @@ development reference but is intentionally not shown in release launchers.
 ## HD pack
 
 The USA version can play with the graphics and music of the
-[Metroid HD pack](https://www.romhacking.net/forum/index.php?topic=26811.0) (2.1.2),
+[Metroid HD pack](https://www.romhacking.net/forum/index.php?topic=26811.0) (2.1.3 or 2.1.2),
 made by its own creators, who are credited in its readme. The pack is not included.
 
 1. Download the pack from its creators' page. Leave the ZIP as it is.
