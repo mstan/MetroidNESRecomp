@@ -9,7 +9,7 @@ Builds go through the engine packager, which builds the optimized release
 profile and refuses to package any other tree (also under -SkipBuild).
 Existing regional CMake caches retain engine/compiler overrides and ROM paths.
 Use -Variant europe or both to include explicit Europe/PAL builds.
--HdPack names the Metroid HD 2.1.2 download (ZIP or folder). It is only read to
+-HdPack names the Metroid HD 2.1.3 or 2.1.2 download (ZIP or folder). It is only read to
 compile the cartridge its patch makes, and never packaged. A USA release needs it
 once per build cache; without it the HD pack mod would run on the interpreter.
 The default archive version comes from CMakeLists.txt (NESRECOMP_GAME_VERSION).
